@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercise Dashboard - Fitness Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 3rem;
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .exercise-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .exercise-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        
+        .exercise-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.15);
+        }
+        
+        .exercise-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .exercise-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        
+        .exercise-card p {
+            color: #666;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        .start-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        .start-btn:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6b4190 100%);
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .nav-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.5);
+            transform: translateY(-2px);
+        }
+        
+        .user-info {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .exercise-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.5rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .stat {
+            background: rgba(0,0,0,0.1);
+            padding: 0.5rem;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💪 Choose Your Exercise</h1>
+            <p>Select an exercise to start your AI-powered workout session</p>
+        </div>
+        
+        <div class="user-info">
+            <h2>Welcome, {{ username }}!</h2>
+            <p>Ready to track your fitness progress with advanced pose detection?</p>
+        </div>
+        
+        <div class="exercise-grid">
+            <div class="exercise-card" onclick="startExercise('squat')">
+                <div class="exercise-icon">🏋️</div>
+                <h3>Squats</h3>
+                <p>Build lower body strength with perfect form tracking. AI monitors your knee and hip angles for optimal depth.</p>
+                <div class="exercise-stats">
+                    <div class="stat">Target: Legs</div>
+                    <div class="stat">Difficulty: ⭐⭐</div>
+                    <div class="stat">Form Check: ✅</div>
+                </div>
+                <button class="start-btn">Start Squats</button>
+            </div>
+            
+            <div class="exercise-card" onclick="startExercise('pushup')">
+                <div class="exercise-icon">💪</div>
+                <h3>Push-ups</h3>
+                <p>Perfect your push-up form with real-time body alignment detection. Ensures proper plank position.</p>
+                <div class="exercise-stats">
+                    <div class="stat">Target: Chest</div>
+                    <div class="stat">Difficulty: ⭐⭐</div>
+                    <div class="stat">Form Check: ✅</div>
+                </div>
+                <button class="start-btn">Start Push-ups</button>
+            </div>
+            
+            <div class="exercise-card" onclick="startExercise('bicep_curl')">
+                <div class="exercise-icon">💪</div>
+                <h3>Bicep Curls</h3>
+                <p>Track both arms independently with smooth angle detection. Counts left and right arm reps separately.</p>
+                <div class="exercise-stats">
+                    <div class="stat">Target: Arms</div>
+                    <div class="stat">Difficulty: ⭐</div>
+                    <div class="stat">Dual Arm: ✅</div>
+                </div>
+                <button class="start-btn">Start Bicep Curls</button>
+            </div>
+            
+            <div class="exercise-card" onclick="startExercise('pullup')">
+                <div class="exercise-icon">🤸</div>
+                <h3>Pull-ups</h3>
+                <p>Challenge yourself with pull-up tracking. Monitors elbow angles for complete range of motion.</p>
+                <div class="exercise-stats">
+                    <div class="stat">Target: Back</div>
+                    <div class="stat">Difficulty: ⭐⭐⭐</div>
+                    <div class="stat">Full ROM: ✅</div>
+                </div>
+                <button class="start-btn">Start Pull-ups</button>
+            </div>
+        </div>
+        
+        <div class="nav-buttons">
+            <a href="/face_setup" class="nav-btn">👤 Setup Face Recognition</a>
+            <a href="/history" class="nav-btn">📊 View History</a>
+            <a href="/" class="nav-btn">🔄 Switch User</a>
+        </div>
+    </div>
+
+    <script>
+        function startExercise(exerciseType) {
+            window.location.href = `/exercise/${exerciseType}`;
+        }
+        
+        // Add click animations
+        document.querySelectorAll('.exercise-card').forEach(card => {
+            card.addEventListener('click', function() {
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+            });
+        });
+    </script>
+</body>
+</html>

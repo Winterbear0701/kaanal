@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ exercise_name }} - Fitness Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a1a;
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+        }
+        
+        .header-info {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+        
+        .user-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            height: calc(100vh - 80px);
+            gap: 1rem;
+            padding: 1rem;
+        }
+        
+        .video-section {
+            background: #2a2a2a;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .video-container {
+            flex: 1;
+            position: relative;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #videoFeed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .video-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.7);
+            padding: 1rem;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .video-controls {
+            padding: 1rem;
+            background: #333;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+        
+        .control-panel {
+            background: #2a2a2a;
+            border-radius: 15px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .countdown-display {
+            background: #ff6b6b;
+            color: white;
+            font-size: 4rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 2rem;
+            border-radius: 15px;
+            display: none;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .status-display {
+            background: #333;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+        
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12 0%, #f1c40f 100%);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .message {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            font-weight: 500;
+            text-align: center;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .exercise-info {
+            background: #333;
+            padding: 1rem;
+            border-radius: 10px;
+        }
+        
+        .exercise-info h3 {
+            margin-bottom: 0.5rem;
+            color: #667eea;
+        }
+        
+        .rep-history {
+            max-height: 200px;
+            overflow-y: auto;
+            background: #333;
+            padding: 1rem;
+            border-radius: 10px;
+        }
+        
+        .rep-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #444;
+        }
+        
+        .rep-item:last-child {
+            border-bottom: none;
+        }
+        
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr auto;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ exercise_name }} Training</h1>
+        <div class="header-info">
+            <div class="user-badge">{{ username }}</div>
+            <button class="btn btn-danger" onclick="goToDashboard()">Exit</button>
+        </div>
+    </div>
+    
+    <div class="main-container">
+        <div class="video-section">
+            <div class="video-container">
+                <img id="videoFeed" src="" alt="Camera feed will appear here">
+                <div class="video-overlay" id="videoOverlay">
+                    <div id="statusText">Camera not started</div>
+                </div>
+            </div>
+            <div class="video-controls">
+                <button class="btn btn-primary" id="startBtn" onclick="startExercise()">
+                    Start Camera
+                </button>
+                <button class="btn btn-warning" id="countdownBtn" onclick="startCountdown()" disabled>
+                    Start Countdown
+                </button>
+                <button class="btn btn-danger" id="stopBtn" onclick="stopExercise()" disabled>
+                    Stop Exercise
+                </button>
+            </div>
+        </div>
+        
+        <div class="control-panel">
+            <div class="countdown-display" id="countdownDisplay">5</div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="repCount">0</div>
+                    <div class="stat-label">Total Reps</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="setCount">0</div>
+                    <div class="stat-label">Sets Completed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="currentSetReps">0</div>
+                    <div class="stat-label">Current Set</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="lastScore">0</div>
+                    <div class="stat-label">Last Rep Score</div>
+                </div>
+            </div>
+            
+            <div class="status-display">
+                <h3>Exercise Status</h3>
+                <p id="exerciseStatus">Not started</p>
+            </div>
+            
+            <div class="status-display" style="border-left-color: #52c234;">
+                <h3>Face Recognition</h3>
+                <p id="faceStatus">No face data</p>
+            </div>
+            
+            <div class="exercise-info">
+                <h3>{{ exercise_name }} Tips</h3>
+                <div id="exerciseTips">
+                    {% if exercise_type == 'squat' %}
+                        • Keep your back straight<br>
+                        • Lower until thighs are parallel to ground<br>
+                        • Push through your heels
+                    {% elif exercise_type == 'pushup' %}
+                        • Maintain straight body line<br>
+                        • Lower chest to ground<br>
+                        • Keep core engaged
+                    {% elif exercise_type == 'bicep_curl' %}
+                        • Keep elbows stationary<br>
+                        • Control the movement<br>
+                        • Full range of motion
+                    {% elif exercise_type == 'pullup' %}
+                        • Full hang at bottom<br>
+                        • Chin over bar at top<br>
+                        • Control the descent
+                    {% endif %}
+                </div>
+            </div>
+            
+            <button class="btn btn-success" id="saveSetBtn" onclick="saveSet()" disabled>
+                Complete Set
+            </button>
+            
+            <div id="message" class="message" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const exerciseType = '{{ exercise_type }}';
+        let isExerciseRunning = false;
+        let dataInterval;
+        
+        const elements = {
+            videoFeed: document.getElementById('videoFeed'),
+            startBtn: document.getElementById('startBtn'),
+            countdownBtn: document.getElementById('countdownBtn'),
+            stopBtn: document.getElementById('stopBtn'),
+            saveSetBtn: document.getElementById('saveSetBtn'),
+            countdownDisplay: document.getElementById('countdownDisplay'),
+            repCount: document.getElementById('repCount'),
+            setCount: document.getElementById('setCount'),
+            currentSetReps: document.getElementById('currentSetReps'),
+            lastScore: document.getElementById('lastScore'),
+            exerciseStatus: document.getElementById('exerciseStatus'),
+            faceStatus: document.getElementById('faceStatus'),
+            message: document.getElementById('message')
+        };
+
+        function showMessage(text, type) {
+            elements.message.textContent = text;
+            elements.message.className = `message ${type}`;
+            elements.message.style.display = 'block';
+            setTimeout(() => {
+                elements.message.style.display = 'none';
+            }, 5000);
+        }
+
+        async function startExercise() {
+            try {
+                elements.startBtn.disabled = true;
+                elements.startBtn.textContent = 'Starting...';
+                
+                const response = await fetch('/start_exercise', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ exercise_type: exerciseType })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    isExerciseRunning = true;
+                    elements.videoFeed.src = '/video_feed';
+                    elements.countdownBtn.disabled = false;
+                    elements.stopBtn.disabled = false;
+                    elements.saveSetBtn.disabled = false;
+                    elements.startBtn.textContent = 'Camera Started';
+                    
+                    // Start updating exercise data
+                    dataInterval = setInterval(updateExerciseData, 500);
+                    
+                    showMessage(data.message, 'success');
+                } else {
+                    showMessage(data.message, 'error');
+                    elements.startBtn.disabled = false;
+                    elements.startBtn.textContent = 'Start Camera';
+                }
+            } catch (error) {
+                showMessage('Connection error. Please try again.', 'error');
+                elements.startBtn.disabled = false;
+                elements.startBtn.textContent = 'Start Camera';
+            }
+        }
+
+        async function stopExercise() {
+            try {
+                const response = await fetch('/stop_exercise', {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+                
+                isExerciseRunning = false;
+                elements.videoFeed.src = '';
+                elements.countdownBtn.disabled = true;
+                elements.stopBtn.disabled = true;
+                elements.saveSetBtn.disabled = true;
+                elements.startBtn.disabled = false;
+                elements.startBtn.textContent = 'Start Camera';
+                
+                if (dataInterval) {
+                    clearInterval(dataInterval);
+                }
+                
+                showMessage(data.message, 'success');
+            } catch (error) {
+                showMessage('Error stopping exercise', 'error');
+            }
+        }
+
+        async function startCountdown() {
+            try {
+                const response = await fetch('/start_countdown', {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    elements.countdownDisplay.style.display = 'block';
+                    let count = 5;
+                    
+                    const countdownInterval = setInterval(() => {
+                        elements.countdownDisplay.textContent = count;
+                        count--;
+                        
+                        if (count < 0) {
+                            clearInterval(countdownInterval);
+                            elements.countdownDisplay.style.display = 'none';
+                        }
+                    }, 1000);
+                    
+                    showMessage('Get ready! Exercise starting in 5 seconds...', 'success');
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Error starting countdown', 'error');
+            }
+        }
+
+        async function saveSet() {
+            try {
+                const response = await fetch('/save_set', {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+                showMessage(data.message, data.success ? 'success' : 'error');
+            } catch (error) {
+                showMessage('Error saving set', 'error');
+            }
+        }
+
+        async function updateExerciseData() {
+            if (!isExerciseRunning) return;
+
+            try {
+                const response = await fetch('/get_exercise_data');
+                const result = await response.json();
+
+                if (result.success) {
+                    const data = result.data;
+                    
+                    elements.repCount.textContent = data.reps;
+                    elements.setCount.textContent = data.sets;
+                    elements.currentSetReps.textContent = data.current_set_reps;
+                    elements.lastScore.textContent = Math.round(data.last_rep_score);
+                    elements.exerciseStatus.textContent = data.status;
+                    
+                    // Update face recognition status
+                    if (data.face_recognition_status) {
+                        elements.faceStatus.textContent = data.face_recognition_status;
+                        
+                        // Change color based on status
+                        const faceContainer = elements.faceStatus.parentElement;
+                        if (data.face_recognition_status.includes('✓')) {
+                            faceContainer.style.borderLeftColor = '#52c234'; // Green for verified
+                        } else if (data.face_recognition_status.includes('⚠')) {
+                            faceContainer.style.borderLeftColor = '#f39c12'; // Orange for warning
+                        } else {
+                            faceContainer.style.borderLeftColor = '#667eea'; // Blue for default
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error updating exercise data:', error);
+            }
+        }
+
+        function goToDashboard() {
+            if (isExerciseRunning) {
+                if (confirm('Are you sure you want to exit? Your current session will be stopped.')) {
+                    stopExercise().then(() => {
+                        window.location.href = '/dashboard';
+                    });
+                }
+            } else {
+                window.location.href = '/dashboard';
+            }
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (isExerciseRunning) {
+                stopExercise();
+            }
+        });
+    </script>
+</body>
+</html>

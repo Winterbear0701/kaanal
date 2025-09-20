@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout History - Fitness Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 3rem;
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .user-info {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+        
+        .summary-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .summary-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+        
+        .summary-label {
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .exercise-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .exercise-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .exercise-icon {
+            font-size: 2rem;
+        }
+        
+        .exercise-title {
+            font-size: 1.5rem;
+            color: #333;
+        }
+        
+        .session-grid {
+            display: grid;
+            gap: 1rem;
+        }
+        
+        .session-card {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .session-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .session-date {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .session-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .session-stat {
+            text-align: center;
+        }
+        
+        .session-stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .session-stat-label {
+            font-size: 0.8rem;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        .sets-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .sets-table th,
+        .sets-table td {
+            padding: 0.75rem;
+            text-align: center;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .sets-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .sets-table td {
+            color: #333;
+        }
+        
+        .sets-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.5);
+            transform: translateY(-2px);
+        }
+        
+        .no-data {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 2rem;
+        }
+        
+        .score-badge {
+            background: #28a745;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .score-badge.good {
+            background: #28a745;
+        }
+        
+        .score-badge.average {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .score-badge.poor {
+            background: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Workout History</h1>
+            <p>Track your fitness progress and achievements</p>
+        </div>
+        
+        <div class="user-info">
+            <h2>{{ username }}'s Fitness Journey</h2>
+            <p>Keep pushing your limits and achieving new personal records!</p>
+        </div>
+        
+        {% if summary %}
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="summary-number">{{ summary.total_reps_all_time or 0 }}</div>
+                <div class="summary-label">Total Reps</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-number">{{ summary.total_sets_all_time or 0 }}</div>
+                <div class="summary-label">Total Sets</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-number">{{ summary.total_workouts or 0 }}</div>
+                <div class="summary-label">Workouts</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-number">
+                    {% if summary.last_workout_date %}
+                        {{ summary.last_workout_date.strftime('%m/%d') }}
+                    {% else %}
+                        Never
+                    {% endif %}
+                </div>
+                <div class="summary-label">Last Workout</div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% for exercise_name, sessions in history.items() %}
+        <div class="exercise-section">
+            <div class="exercise-header">
+                <div class="exercise-icon">
+                    {% if exercise_name == 'squat' %}🏋️
+                    {% elif exercise_name == 'pushup' %}💪
+                    {% elif exercise_name == 'bicep_curl' %}💺
+                    {% elif exercise_name == 'pullup' %}🤸
+                    {% endif %}
+                </div>
+                <div class="exercise-title">{{ exercise_name.replace('_', ' ').title() }}</div>
+            </div>
+            
+            {% if sessions %}
+                <div class="session-grid">
+                    {% for session in sessions[-5:] %}
+                    <div class="session-card">
+                        <div class="session-header">
+                            <div class="session-date">
+                                {{ session.session_date.strftime('%B %d, %Y at %I:%M %p') }}
+                            </div>
+                        </div>
+                        
+                        <div class="session-stats">
+                            <div class="session-stat">
+                                <div class="session-stat-number">{{ session.sets|length }}</div>
+                                <div class="session-stat-label">Sets</div>
+                            </div>
+                            <div class="session-stat">
+                                <div class="session-stat-number">
+                                    {% set total_reps = session.sets|sum(attribute='reps') if session.sets[0].reps is defined else 
+                                        session.sets|sum(attribute='reps_left') + session.sets|sum(attribute='reps_right') %}
+                                    {{ total_reps or 0 }}
+                                </div>
+                                <div class="session-stat-label">Total Reps</div>
+                            </div>
+                            {% if session.sets and session.sets[0].avg_score is defined %}
+                            <div class="session-stat">
+                                <div class="session-stat-number">
+                                    {% set avg_score = (session.sets|sum(attribute='avg_score')/session.sets|length)|round %}
+                                    {{ avg_score }}%
+                                </div>
+                                <div class="session-stat-label">Avg Score</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <table class="sets-table">
+                            <thead>
+                                <tr>
+                                    <th>Set</th>
+                                    {% if exercise_name == 'bicep_curl' %}
+                                        <th>Left Reps</th>
+                                        <th>Right Reps</th>
+                                    {% else %}
+                                        <th>Reps</th>
+                                    {% endif %}
+                                    {% if session.sets and session.sets[0].avg_score is defined %}
+                                        <th>Score</th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for set_data in session.sets %}
+                                <tr>
+                                    <td>{{ set_data.set_number }}</td>
+                                    {% if exercise_name == 'bicep_curl' %}
+                                        <td>{{ set_data.reps_left or 0 }}</td>
+                                        <td>{{ set_data.reps_right or 0 }}</td>
+                                    {% else %}
+                                        <td>{{ set_data.reps or 0 }}</td>
+                                    {% endif %}
+                                    {% if set_data.avg_score is defined %}
+                                        <td>
+                                            {% set score = set_data.avg_score|round %}
+                                            <span class="score-badge 
+                                                {% if score >= 80 %}good
+                                                {% elif score >= 60 %}average
+                                                {% else %}poor
+                                                {% endif %}">
+                                                {{ score }}%
+                                            </span>
+                                        </td>
+                                    {% endif %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="no-data">
+                    No workout sessions recorded for {{ exercise_name.replace('_', ' ').title() }} yet.
+                    <br>Start your first workout to see your progress here!
+                </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        
+        <div class="nav-buttons">
+            <a href="/dashboard" class="btn">🏠 Back to Dashboard</a>
+            <a href="/" class="btn">👤 Switch User</a>
+        </div>
+    </div>
+</body>
+</html>

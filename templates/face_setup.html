@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Recognition Setup - Integrated Fitness App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .setup-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+        
+        .video-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        #videoFeed {
+            width: 100%;
+            border-radius: 15px;
+            background: #000;
+        }
+        
+        .video-overlay {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .instructions-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .instructions h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: #fff;
+        }
+        
+        .instruction-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #ff6b6b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+        
+        .step-text {
+            flex: 1;
+        }
+        
+        .progress-section {
+            margin-top: 2rem;
+            text-align: center;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #4ade80, #22c55e);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .progress-text {
+            font-size: 1.2rem;
+            margin: 1rem 0;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+        
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+        
+        .status-ready { background: #4ade80; }
+        .status-collecting { background: #f59e0b; animation: pulse 2s infinite; }
+        .status-completed { background: #22c55e; }
+        .status-error { background: #ef4444; }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .success-message {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(34, 197, 94, 0.5);
+            color: #fff;
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            text-align: center;
+        }
+        
+        .error-message {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fff;
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            .setup-content {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👤 Face Recognition Setup</h1>
+            <p>Let's set up your face recognition for secure access during exercises</p>
+        </div>
+        
+        <div class="setup-content">
+            <div class="video-section">
+                <div class="video-container">
+                    <img id="videoFeed" src="/video_feed" alt="Video Feed">
+                    <div class="video-overlay">
+                        <div id="collectionStatus">
+                            <span class="status-indicator status-ready"></span>
+                            Ready to start collection
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="progress-section">
+                    <div class="progress-text" id="progressText">0/25 images collected</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn btn-primary" id="startBtn">Start Collection</button>
+                    <button class="btn btn-secondary" id="stopBtn" disabled>Stop</button>
+                </div>
+                
+                <div id="messageContainer"></div>
+            </div>
+            
+            <div class="instructions-section">
+                <div class="instructions">
+                    <h2>📋 Instructions</h2>
+                    
+                    <div class="instruction-step">
+                        <div class="step-number">1</div>
+                        <div class="step-text">
+                            <strong>Position yourself</strong><br>
+                            Sit or stand directly in front of the camera, ensuring good lighting on your face.
+                        </div>
+                    </div>
+                    
+                    <div class="instruction-step">
+                        <div class="step-number">2</div>
+                        <div class="step-text">
+                            <strong>Look at the camera</strong><br>
+                            Keep your face clearly visible and look directly at the camera.
+                        </div>
+                    </div>
+                    
+                    <div class="instruction-step">
+                        <div class="step-number">3</div>
+                        <div class="step-text">
+                            <strong>Stay still during collection</strong><br>
+                            We'll automatically capture 25 images over about 25 seconds.
+                        </div>
+                    </div>
+                    
+                    <div class="instruction-step">
+                        <div class="step-number">4</div>
+                        <div class="step-text">
+                            <strong>Slight movements are okay</strong><br>
+                            Small head movements help create better recognition data.
+                        </div>
+                    </div>
+                    
+                    <div class="instruction-step">
+                        <div class="step-number">5</div>
+                        <div class="step-text">
+                            <strong>Wait for completion</strong><br>
+                            After collection, we'll process your data for face recognition.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="controls" style="margin-top: 2rem;">
+                    <button class="btn btn-primary" id="finishBtn" disabled>
+                        Complete Setup & Continue
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const finishBtn = document.getElementById('finishBtn');
+        const collectionStatus = document.getElementById('collectionStatus');
+        const progressText = document.getElementById('progressText');
+        const progressFill = document.getElementById('progressFill');
+        const messageContainer = document.getElementById('messageContainer');
+        
+        let statusInterval;
+        const urlParams = new URLSearchParams(window.location.search);
+        const userId = urlParams.get('user_id');
+        
+        function showMessage(message, type) {
+            const className = type === 'success' ? 'success-message' : 'error-message';
+            messageContainer.innerHTML = `<div class="${className}">${message}</div>`;
+        }
+        
+        function updateStatus(status) {
+            const statusIndicator = collectionStatus.querySelector('.status-indicator');
+            statusIndicator.className = `status-indicator status-${status.status}`;
+            
+            const statusText = status.status === 'collecting' ? 'Collecting images...' :
+                             status.status === 'completed' ? 'Collection completed!' :
+                             status.status === 'ready' ? 'Ready to start collection' :
+                             'Stopped';
+            
+            collectionStatus.innerHTML = `
+                <span class="status-indicator status-${status.status}"></span>
+                ${statusText}
+            `;
+            
+            progressText.textContent = `${status.images_captured || 0}/${status.target_images || 25} images collected`;
+            progressFill.style.width = `${status.progress_percentage || 0}%`;
+            
+            if (status.status === 'completed') {
+                startBtn.disabled = true;
+                stopBtn.disabled = true;
+                finishBtn.disabled = false;
+                clearInterval(statusInterval);
+            }
+        }
+        
+        function pollStatus() {
+            fetch('/get_dataset_status')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateStatus(data.status);
+                    }
+                })
+                .catch(error => console.error('Error polling status:', error));
+        }
+        
+        startBtn.addEventListener('click', async () => {
+            try {
+                const response = await fetch('/start_dataset_collection', {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    startBtn.disabled = true;
+                    stopBtn.disabled = false;
+                    showMessage('Face data collection started!', 'success');
+                    
+                    // Start polling status
+                    statusInterval = setInterval(pollStatus, 1000);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Failed to start collection. Please try again.', 'error');
+            }
+        });
+        
+        stopBtn.addEventListener('click', async () => {
+            try {
+                const response = await fetch('/stop_dataset_collection', {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    startBtn.disabled = false;
+                    stopBtn.disabled = true;
+                    clearInterval(statusInterval);
+                    showMessage('Collection stopped.', 'success');
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Failed to stop collection.', 'error');
+            }
+        });
+        
+        finishBtn.addEventListener('click', async () => {
+            finishBtn.disabled = true;
+            finishBtn.textContent = 'Processing...';
+            
+            try {
+                const response = await fetch('/finish_dataset_collection', {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage('Face recognition setup complete! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/dashboard';
+                    }, 2000);
+                } else {
+                    showMessage(data.message, 'error');
+                    finishBtn.disabled = false;
+                    finishBtn.textContent = 'Complete Setup & Continue';
+                }
+            } catch (error) {
+                showMessage('Failed to complete setup. Please try again.', 'error');
+                finishBtn.disabled = false;
+                finishBtn.textContent = 'Complete Setup & Continue';
+            }
+        });
+    </script>
+</body>
+</html>

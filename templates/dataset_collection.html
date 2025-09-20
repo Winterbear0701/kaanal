@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Dataset Collection - Integrated Fitness App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn-custom {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            transition: all 0.3s ease;
+        }
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        #videoContainer {
+            position: relative;
+            display: inline-block;
+        }
+        #datasetVideo {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .capture-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            color: #333;
+            border-radius: 10px;
+        }
+        .progress-info {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <!-- Header -->
+                <div class="card mb-4">
+                    <div class="card-body text-center">
+                        <h2 class="mb-3">👤 Face Dataset Collection</h2>
+                        <p class="lead">Welcome {{ username }}! Let's set up face recognition for your workouts.</p>
+                        <p>We'll capture multiple photos of your face to create a secure profile for exercise verification.</p>
+                    </div>
+                </div>
+
+                <!-- Instructions -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h4>📋 Instructions:</h4>
+                        <ol>
+                            <li>Position yourself in good lighting facing the camera</li>
+                            <li>Click "Start Collection" to begin</li>
+                            <li>Keep your face centered in the frame</li>
+                            <li>Click "Capture" to take photos from different angles</li>
+                            <li>Take at least 10-15 photos with slight head movements</li>
+                            <li>Click "Finish Collection" when done</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Video Feed -->
+                <div class="text-center">
+                    <div id="videoContainer">
+                        <img id="datasetVideo" src="" alt="Video Feed" style="display: none;">
+                        <div class="capture-overlay" id="captureOverlay">
+                            📸 Image Captured!
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Info -->
+                    <div class="progress-info" id="progressInfo" style="display: none;">
+                        <h5>Collection Progress</h5>
+                        <p>Images captured: <span id="imageCount">0</span></p>
+                        <div class="progress mb-2">
+                            <div class="progress-bar bg-success" id="progressBar" style="width: 0%"></div>
+                        </div>
+                        <small>Recommended: 10-15 images minimum</small>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="text-center mt-4">
+                    <button id="startBtn" class="btn btn-custom btn-lg me-3">
+                        🎥 Start Collection
+                    </button>
+                    <button id="captureBtn" class="btn btn-success btn-lg me-3" disabled>
+                        📸 Capture Image
+                    </button>
+                    <button id="finishBtn" class="btn btn-warning btn-lg me-3" disabled>
+                        ✅ Finish Collection
+                    </button>
+                    <a href="/dashboard" class="btn btn-secondary btn-lg">
+                        🏠 Back to Dashboard
+                    </a>
+                </div>
+
+                <!-- Status -->
+                <div class="text-center mt-4">
+                    <div id="status" class="alert alert-info" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let collectionActive = false;
+        let imageCount = 0;
+        const recommendedImages = 15;
+
+        const startBtn = document.getElementById('startBtn');
+        const captureBtn = document.getElementById('captureBtn');
+        const finishBtn = document.getElementById('finishBtn');
+        const datasetVideo = document.getElementById('datasetVideo');
+        const progressInfo = document.getElementById('progressInfo');
+        const imageCountSpan = document.getElementById('imageCount');
+        const progressBar = document.getElementById('progressBar');
+        const captureOverlay = document.getElementById('captureOverlay');
+        const status = document.getElementById('status');
+
+        function showStatus(message, type = 'info') {
+            status.className = `alert alert-${type}`;
+            status.textContent = message;
+            status.style.display = 'block';
+            setTimeout(() => {
+                status.style.display = 'none';
+            }, 3000);
+        }
+
+        function updateProgress() {
+            imageCountSpan.textContent = imageCount;
+            const progress = Math.min((imageCount / recommendedImages) * 100, 100);
+            progressBar.style.width = progress + '%';
+            
+            if (imageCount >= 10) {
+                finishBtn.disabled = false;
+                finishBtn.classList.remove('btn-warning');
+                finishBtn.classList.add('btn-success');
+            }
+        }
+
+        function showCaptureEffect() {
+            captureOverlay.style.display = 'flex';
+            setTimeout(() => {
+                captureOverlay.style.display = 'none';
+            }, 500);
+        }
+
+        startBtn.addEventListener('click', async () => {
+            try {
+                const response = await fetch('/start_dataset_collection', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    collectionActive = true;
+                    datasetVideo.src = '/video_feed';
+                    datasetVideo.style.display = 'block';
+                    progressInfo.style.display = 'block';
+                    
+                    startBtn.disabled = true;
+                    captureBtn.disabled = false;
+                    
+                    showStatus('Dataset collection started! Position your face in the frame.', 'success');
+                } else {
+                    showStatus(`Error: ${data.message}`, 'danger');
+                }
+            } catch (error) {
+                showStatus('Error starting collection', 'danger');
+                console.error('Error:', error);
+            }
+        });
+
+        captureBtn.addEventListener('click', async () => {
+            try {
+                const response = await fetch('/capture_dataset_image', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    imageCount++;
+                    updateProgress();
+                    showCaptureEffect();
+                    showStatus(`Image ${imageCount} captured successfully!`, 'success');
+                } else {
+                    showStatus(`Error: ${data.message}`, 'danger');
+                }
+            } catch (error) {
+                showStatus('Error capturing image', 'danger');
+                console.error('Error:', error);
+            }
+        });
+
+        finishBtn.addEventListener('click', async () => {
+            if (imageCount < 5) {
+                showStatus('Please capture at least 5 images before finishing.', 'warning');
+                return;
+            }
+
+            try {
+                showStatus('Processing images and generating embeddings...', 'info');
+                finishBtn.disabled = true;
+                captureBtn.disabled = true;
+
+                const response = await fetch('/finish_dataset_collection', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStatus('Dataset collection completed! Face recognition is now active.', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/dashboard';
+                    }, 2000);
+                } else {
+                    showStatus(`Error: ${data.message}`, 'danger');
+                    finishBtn.disabled = false;
+                    captureBtn.disabled = false;
+                }
+            } catch (error) {
+                showStatus('Error finishing collection', 'danger');
+                console.error('Error:', error);
+                finishBtn.disabled = false;
+                captureBtn.disabled = false;
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (event) => {
+            if (collectionActive) {
+                if (event.code === 'Space' && !captureBtn.disabled) {
+                    event.preventDefault();
+                    captureBtn.click();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
