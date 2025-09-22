@@ -10,7 +10,7 @@ import threading
 import time
 
 # Configure logging
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(level=logging.INFO)  # Back to INFO level
 logger = logging.getLogger(__name__)
 
 class FaceRecognizer:
@@ -19,7 +19,7 @@ class FaceRecognizer:
     Handles real-time face detection, embedding generation, and recognition.
     """
     
-    def __init__(self, embeddings_file_path: str, model_name: str = "Facenet512", threshold: float = 0.6):
+    def __init__(self, embeddings_file_path: str, model_name: str = "Facenet512", threshold: float = 0.4):
         """
         Initialize FaceRecognizer with high-accuracy settings.
         
@@ -30,15 +30,15 @@ class FaceRecognizer:
         """
         self.embeddings_file_path = embeddings_file_path
         self.model_name = model_name
-        self.threshold = threshold
+        self.threshold = threshold  # Lowered threshold for better recognition
         self.known_embeddings = {}
         self.load_embeddings()
         # Use more accurate face detection
         self.face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
         
-        # Balanced performance optimization for multi-face detection
+        # Reduced frame skipping for more frequent recognition
         self.frame_skip_count = 0
-        self.skip_frames = 3  # Process every 4th frame for good balance
+        self.skip_frames = 1  # Process every 2nd frame for better real-time detection
         self.last_results = []  # Cache last results for skipped frames
         self.recognition_cooldown = 0  # Cooldown counter for recognition
         self.detection_only_mode = False  # Start with full recognition enabled
@@ -58,12 +58,23 @@ class FaceRecognizer:
             with open(self.embeddings_file_path, 'r') as f:
                 embeddings_data = json.load(f)
             
-            # Convert lists back to numpy arrays
-            self.known_embeddings = {
-                name: np.array(embedding) for name, embedding in embeddings_data.items()
-            }
+            # Convert embeddings data structure to numpy arrays
+            self.known_embeddings = {}
             
-            logger.info(f"Loaded embeddings for {len(self.known_embeddings)} people")
+            for username, user_data in embeddings_data.items():
+                if isinstance(user_data, dict) and 'embeddings' in user_data:
+                    # New format with multiple embeddings per user
+                    embeddings_list = user_data['embeddings']
+                    if embeddings_list:
+                        # Use average of all embeddings for this user
+                        embeddings_array = np.array(embeddings_list)
+                        avg_embedding = np.mean(embeddings_array, axis=0)
+                        self.known_embeddings[username] = avg_embedding
+                elif isinstance(user_data, list):
+                    # Direct list format
+                    self.known_embeddings[username] = np.array(user_data)
+            
+            logger.info(f"Loaded embeddings for {len(self.known_embeddings)} people: {list(self.known_embeddings.keys())}")
             return True
             
         except Exception as e:
@@ -119,27 +130,36 @@ class FaceRecognizer:
         best_match = None
         best_distance = float('inf')
         
-        face_embedding = face_embedding.reshape(1, -1)
+        # Ensure face_embedding is 1D
+        if len(face_embedding.shape) > 1:
+            face_embedding = face_embedding.flatten()
         
         for person_name, known_embedding in self.known_embeddings.items():
             if person_name in matched_people:
                 continue
+            
+            # Ensure known_embedding is 1D
+            if len(known_embedding.shape) > 1:
+                known_embedding = known_embedding.flatten()
+            
+            try:
+                # Use cosine distance for better accuracy with Facenet512
+                if self.model_name == "Facenet512":
+                    # Normalize embeddings for cosine similarity
+                    face_norm = face_embedding / np.linalg.norm(face_embedding)
+                    known_norm = known_embedding / np.linalg.norm(known_embedding)
+                    distance = 1 - np.dot(face_norm, known_norm)
+                else:
+                    # Use euclidean distance for other models
+                    distance = np.linalg.norm(face_embedding - known_embedding)
                 
-            known_embedding = known_embedding.reshape(1, -1)
-            
-            # Use cosine distance for better accuracy with Facenet512
-            if self.model_name == "Facenet512":
-                # Normalize embeddings for cosine similarity
-                face_norm = face_embedding / np.linalg.norm(face_embedding)
-                known_norm = known_embedding / np.linalg.norm(known_embedding)
-                distance = 1 - np.dot(face_norm, known_norm.T)[0][0]
-            else:
-                # Use euclidean distance for other models
-                distance = cdist(face_embedding, known_embedding, metric='euclidean')[0][0]
-            
-            if distance < self.threshold and distance < best_distance:
-                best_match = person_name
-                best_distance = distance
+                if distance < self.threshold and distance < best_distance:
+                    best_match = person_name
+                    best_distance = distance
+                    
+            except Exception as e:
+                logger.debug(f"Error comparing embeddings for {person_name}: {e}")
+                continue
         
         return best_match, best_distance
     
@@ -179,7 +199,7 @@ class FaceRecognizer:
             maxSize=(300, 300),    # Reasonable maximum size
             flags=cv2.CASCADE_SCALE_IMAGE
         )
-        return faces
+        return faces.tolist() if len(faces) > 0 else []
     
     def recognize_faces_in_frame(self, frame: np.ndarray) -> List[Dict]:
         """
@@ -201,8 +221,13 @@ class FaceRecognizer:
         faces = self.detect_faces(frame)
         results = []
         
+        # Debug logging
+        if len(faces) > 0:
+            logger.debug(f"Detected {len(faces)} faces")
+        
         # If no known embeddings, just do detection
         if not self.known_embeddings or self.detection_only_mode:
+            logger.warning(f"No known embeddings loaded or detection-only mode. Known users: {list(self.known_embeddings.keys())}")
             for (x, y, w, h) in faces:
                 results.append({
                     'name': "Face Detected",
@@ -244,6 +269,7 @@ class FaceRecognizer:
             face_embedding = self.generate_embedding(face_roi)
             
             if face_embedding is not None:
+                logger.info(f"Generated embedding for face of size {w}x{h}")
                 # Find best match
                 person_name, distance = self.find_best_match(face_embedding, matched_people)
                 
@@ -255,13 +281,16 @@ class FaceRecognizer:
                     else:
                         confidence = max(0, 100 - (distance * 50))  # Scale for other models
                     
+                    logger.info(f"Matched face to {person_name} with distance {distance:.4f} and confidence {confidence:.1f}%")
+                    
                     # Ensure minimum confidence for positive identification
-                    if confidence < 60:
+                    if confidence < 50:  # Lowered minimum confidence
                         person_name = "Unknown"
                         confidence = 0
                 else:
                     person_name = "Unknown"
                     confidence = 0
+                    logger.info(f"No match found for face, closest distance was {distance:.4f}")
                 
                 results.append({
                     'name': person_name,
@@ -270,6 +299,7 @@ class FaceRecognizer:
                     'bbox': (x, y, w, h)
                 })
             else:
+                logger.warning("Failed to generate embedding for detected face")
                 results.append({
                     'name': "Unknown",
                     'confidence': 0,
@@ -300,39 +330,55 @@ class FaceRecognizer:
             # Color coding based on recognition status
             if name == "Unknown" or name == "Face Too Small":
                 color = (0, 0, 255)  # Red for unknown/problematic faces
-                label = name
+                label = "Unknown Person"
                 text_color = (255, 255, 255)  # White text
+                thickness = 3
             elif name == "Face Detected" or name == "Processing...":
                 color = (0, 255, 255)  # Yellow for detection only
-                label = name
+                label = "Detecting..."
                 text_color = (0, 0, 0)  # Black text
+                thickness = 2
             else:
                 color = (0, 255, 0)  # Green for recognized faces
                 label = f"{name} ({confidence:.1f}%)"
                 text_color = (255, 255, 255)  # White text
+                thickness = 4  # Thicker for recognized faces
             
             # Draw bounding box with thicker lines for better visibility
-            cv2.rectangle(frame, (x, y), (x + w, y + h), color, 3)
+            cv2.rectangle(frame, (x, y), (x + w, y + h), color, thickness)
             
             # Draw label background with some transparency effect
-            label_size = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.7, 2)[0]
-            label_bg_height = label_size[1] + 20
+            label_size = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.8, 2)[0]
+            label_bg_height = label_size[1] + 25
             
-            # Create a slightly larger background rectangle
-            cv2.rectangle(frame, (x, y - label_bg_height), (x + label_size[0] + 10, y), color, -1)
+            # Create a larger background rectangle for better visibility
+            bg_x1 = max(0, x - 5)
+            bg_y1 = max(0, y - label_bg_height - 5)
+            bg_x2 = min(frame.shape[1], x + label_size[0] + 15)
+            bg_y2 = y + 5
             
-            # Add a subtle border around the label
-            cv2.rectangle(frame, (x, y - label_bg_height), (x + label_size[0] + 10, y), (255, 255, 255), 1)
+            # Draw filled background
+            cv2.rectangle(frame, (bg_x1, bg_y1), (bg_x2, bg_y2), color, -1)
+            
+            # Add a black border around the label background
+            cv2.rectangle(frame, (bg_x1, bg_y1), (bg_x2, bg_y2), (0, 0, 0), 2)
             
             # Draw label text with better positioning
-            cv2.putText(frame, label, (x + 5, y - 8), cv2.FONT_HERSHEY_SIMPLEX, 0.7, text_color, 2)
+            text_x = x + 5
+            text_y = y - 10
+            cv2.putText(frame, label, (text_x, text_y), cv2.FONT_HERSHEY_SIMPLEX, 0.8, text_color, 2)
             
             # Add confidence indicator for recognized faces
             if name not in ["Unknown", "Face Detected", "Processing...", "Face Too Small"] and confidence > 0:
-                # Draw a small confidence bar
+                # Draw a confidence bar below the face
+                bar_y = y + h + 5
                 bar_width = int((confidence / 100) * w)
-                cv2.rectangle(frame, (x, y + h + 2), (x + bar_width, y + h + 8), color, -1)
-                cv2.rectangle(frame, (x, y + h + 2), (x + w, y + h + 8), (128, 128, 128), 1)
+                cv2.rectangle(frame, (x, bar_y), (x + bar_width, bar_y + 8), color, -1)
+                cv2.rectangle(frame, (x, bar_y), (x + w, bar_y + 8), (128, 128, 128), 1)
+                
+                # Add confidence text
+                conf_text = f"Confidence: {confidence:.1f}%"
+                cv2.putText(frame, conf_text, (x, bar_y + 25), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1)
         
         return frame
     

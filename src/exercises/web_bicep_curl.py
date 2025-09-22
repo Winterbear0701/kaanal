@@ -17,23 +17,35 @@ class WebBicepCurl(BaseWebExercise):
         """Process frame for bicep curl detection"""
         # First do face recognition
         if self.face_recognizer:
-            self.face_results = self.face_recognizer.recognize_faces_in_frame(frame)
-            frame = self.face_recognizer.draw_recognition_results(frame, self.face_results)
-            
-            # Update face recognition status
-            with self.data_lock:
-                if self.face_results:
-                    recognized_faces = [r for r in self.face_results if r['name'] == self.username]
-                    if recognized_faces:
-                        self.exercise_data['face_recognition_status'] = f'✓ {self.username} verified'
-                    else:
-                        unknown_faces = [r for r in self.face_results if r['name'] == 'Unknown']
-                        if unknown_faces:
-                            self.exercise_data['face_recognition_status'] = '⚠ Unknown person detected'
+            try:
+                self.face_results = self.face_recognizer.recognize_faces_in_frame(frame)
+                
+                # Use professional drawing if available, otherwise use basic drawing
+                if hasattr(self.face_recognizer, 'draw_professional_results'):
+                    frame = self.face_recognizer.draw_professional_results(frame, self.face_results)
+                elif hasattr(self.face_recognizer, 'draw_recognition_results'):
+                    frame = self.face_recognizer.draw_recognition_results(frame, self.face_results)
+                
+                # Update face recognition status with enhanced information
+                with self.data_lock:
+                    if self.face_results:
+                        recognized_faces = [r for r in self.face_results if r['name'] == self.username]
+                        if recognized_faces:
+                            best_match = max(recognized_faces, key=lambda x: x.get('confidence', 0))
+                            confidence = best_match.get('confidence', 0)
+                            quality = best_match.get('quality', 0)
+                            self.exercise_data['face_recognition_status'] = f'✅ {self.username} verified ({confidence:.1f}% conf, {quality:.2f} qual)'
                         else:
-                            self.exercise_data['face_recognition_status'] = 'Face detected'
-                else:
-                    self.exercise_data['face_recognition_status'] = 'No face detected'
+                            unknown_faces = [r for r in self.face_results if r['name'] == 'Unknown']
+                            if unknown_faces:
+                                self.exercise_data['face_recognition_status'] = '⚠ Unknown person detected'
+                            else:
+                                self.exercise_data['face_recognition_status'] = 'Face detected'
+                    else:
+                        self.exercise_data['face_recognition_status'] = 'No face detected'
+            except Exception as e:
+                print(f"❌ Face recognition error: {e}")
+                self.exercise_data['face_recognition_status'] = 'Face recognition error'
         
         # Then do pose detection
         frame = self.detector.find_pose(frame, draw=True)

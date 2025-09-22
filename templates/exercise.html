@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ exercise_name }} - Fitness Tracker</title>
+    <title>{{ exercise_name }} - PoseFIT Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -12,23 +13,29 @@
         }
         
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #1a1a1a;
-            color: white;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f0ea 0%, #f0e6d6 50%, #DAA06D 100%);
+            color: #3c3731;
             overflow-x: hidden;
+            min-height: 100vh;
         }
         
         .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 1rem;
+            background: linear-gradient(135deg, #DAA06D 0%, #b58c56 100%);
+            padding: 1.5rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            box-shadow: 
+                0 8px 32px rgba(218, 160, 109, 0.15),
+                0 4px 16px rgba(218, 160, 109, 0.1);
+            color: white;
         }
         
         .header h1 {
-            font-size: 1.8rem;
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
         }
         
         .header-info {
@@ -38,36 +45,47 @@
         }
         
         .user-badge {
-            background: rgba(255,255,255,0.2);
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            font-size: 0.9rem;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
         
         .main-container {
             display: grid;
-            grid-template-columns: 1fr 400px;
-            height: calc(100vh - 80px);
-            gap: 1rem;
-            padding: 1rem;
+            grid-template-columns: 1fr 450px;
+            height: calc(100vh - 100px);
+            gap: 2rem;
+            padding: 2rem;
         }
         
         .video-section {
-            background: #2a2a2a;
-            border-radius: 15px;
+            background: rgba(255, 251, 245, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
             overflow: hidden;
             position: relative;
             display: flex;
             flex-direction: column;
+            box-shadow: 
+                0 32px 64px rgba(218, 160, 109, 0.12),
+                0 16px 32px rgba(218, 160, 109, 0.08),
+                0 0 0 1px rgba(218, 160, 109, 0.2);
+            border: 1px solid rgba(218, 160, 109, 0.3);
         }
         
         .video-container {
             flex: 1;
             position: relative;
-            background: #000;
+            background: #1a1a1a;
             display: flex;
             align-items: center;
             justify-content: center;
+            border-radius: 20px 20px 0 0;
+            overflow: hidden;
         }
         
         #videoFeed {
@@ -78,65 +96,100 @@
         
         .video-overlay {
             position: absolute;
-            top: 20px;
-            left: 20px;
-            background: rgba(0,0,0,0.7);
-            padding: 1rem;
-            border-radius: 10px;
-            backdrop-filter: blur(10px);
+            top: 25px;
+            left: 25px;
+            background: rgba(60, 55, 49, 0.9);
+            backdrop-filter: blur(15px);
+            padding: 1.25rem;
+            border-radius: 12px;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
         
         .video-controls {
-            padding: 1rem;
-            background: #333;
+            padding: 1.5rem;
+            background: rgba(218, 160, 109, 0.1);
             display: flex;
-            gap: 1rem;
+            gap: 1.5rem;
             justify-content: center;
+            border-radius: 0 0 20px 20px;
         }
         
         .control-panel {
-            background: #2a2a2a;
-            border-radius: 15px;
-            padding: 1.5rem;
+            background: rgba(255, 251, 245, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2rem;
             display: flex;
             flex-direction: column;
-            gap: 1.5rem;
+            gap: 2rem;
+            box-shadow: 
+                0 32px 64px rgba(218, 160, 109, 0.12),
+                0 16px 32px rgba(218, 160, 109, 0.08),
+                0 0 0 1px rgba(218, 160, 109, 0.2);
+            border: 1px solid rgba(218, 160, 109, 0.3);
         }
         
         .stats-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 1rem;
+            gap: 1.5rem;
         }
         
         .stat-card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 1rem;
-            border-radius: 10px;
+            background: linear-gradient(135deg, #DAA06D 0%, #b58c56 100%);
+            padding: 1.5rem;
+            border-radius: 16px;
             text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.6s;
+        }
+        
+        .stat-card:hover::before {
+            left: 100%;
         }
         
         .stat-number {
-            font-size: 2rem;
-            font-weight: bold;
+            font-size: 2.5rem;
+            font-weight: 700;
             margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
         }
         
         .stat-label {
-            font-size: 0.9rem;
+            font-size: 0.95rem;
             opacity: 0.9;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
         }
         
         .countdown-display {
-            background: #ff6b6b;
+            background: linear-gradient(135deg, #d97706, #f59e0b);
             color: white;
-            font-size: 4rem;
-            font-weight: bold;
+            font-size: 4.5rem;
+            font-weight: 800;
             text-align: center;
-            padding: 2rem;
-            border-radius: 15px;
+            padding: 2.5rem;
+            border-radius: 20px;
             display: none;
             animation: pulse 1s infinite;
+            box-shadow: 
+                0 20px 40px rgba(217, 119, 6, 0.3),
+                0 8px 16px rgba(217, 119, 6, 0.2);
         }
         
         @keyframes pulse {
@@ -146,100 +199,146 @@
         }
         
         .status-display {
-            background: #333;
-            padding: 1rem;
-            border-radius: 10px;
+            background: rgba(218, 160, 109, 0.1);
+            padding: 1.5rem;
+            border-radius: 16px;
             text-align: center;
-            border-left: 4px solid #667eea;
+            border-left: 4px solid #DAA06D;
+            border: 1px solid rgba(218, 160, 109, 0.2);
+        }
+        
+        .status-display h3 {
+            color: #6b6149;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-display p {
+            color: #3c3731;
+            font-weight: 500;
         }
         
         .btn {
-            padding: 1rem 2rem;
+            padding: 1.25rem 2rem;
             border: none;
-            border-radius: 10px;
+            border-radius: 16px;
             font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             text-transform: uppercase;
             letter-spacing: 1px;
+            font-family: inherit;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
         }
         
         .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #DAA06D 0%, #b58c56 100%);
             color: white;
         }
         
         .btn-success {
-            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+            background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
             color: white;
         }
         
         .btn-danger {
-            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
             color: white;
         }
         
         .btn-warning {
-            background: linear-gradient(135deg, #f39c12 0%, #f1c40f 100%);
+            background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
             color: white;
         }
         
         .btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            box-shadow: 
+                0 20px 40px rgba(218, 160, 109, 0.2),
+                0 8px 16px rgba(218, 160, 109, 0.1);
+        }
+        
+        .btn:hover::before {
+            left: 100%;
         }
         
         .btn:disabled {
             opacity: 0.6;
             cursor: not-allowed;
             transform: none;
+            box-shadow: none;
+        }
+        
+        .btn:disabled::before {
+            display: none;
         }
         
         .message {
-            padding: 1rem;
-            border-radius: 10px;
-            margin-top: 1rem;
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin-top: 1.5rem;
             font-weight: 500;
             text-align: center;
         }
         
         .message.success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
+            background: rgba(34, 197, 94, 0.1);
+            color: #16a34a;
+            border: 1px solid rgba(34, 197, 94, 0.3);
         }
         
         .message.error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            border: 1px solid rgba(239, 68, 68, 0.3);
         }
         
         .exercise-info {
-            background: #333;
-            padding: 1rem;
-            border-radius: 10px;
+            background: rgba(218, 160, 109, 0.1);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid rgba(218, 160, 109, 0.2);
         }
         
         .exercise-info h3 {
-            margin-bottom: 0.5rem;
-            color: #667eea;
+            margin-bottom: 1rem;
+            color: #6b6149;
+            font-weight: 600;
+        }
+        
+        .exercise-info div {
+            color: #3c3731;
+            line-height: 1.6;
         }
         
         .rep-history {
             max-height: 200px;
             overflow-y: auto;
-            background: #333;
-            padding: 1rem;
-            border-radius: 10px;
+            background: rgba(218, 160, 109, 0.1);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid rgba(218, 160, 109, 0.2);
         }
         
         .rep-item {
             display: flex;
             justify-content: space-between;
-            padding: 0.5rem 0;
-            border-bottom: 1px solid #444;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(218, 160, 109, 0.2);
+            color: #3c3731;
         }
         
         .rep-item:last-child {
@@ -250,25 +349,60 @@
             .main-container {
                 grid-template-columns: 1fr;
                 grid-template-rows: 1fr auto;
+                height: auto;
+                min-height: calc(100vh - 120px);
             }
             
             .header {
                 flex-direction: column;
                 gap: 1rem;
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 1.75rem;
             }
             
             .stats-grid {
                 grid-template-columns: 1fr;
+            }
+            
+            .video-controls {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .control-panel {
+                padding: 1.5rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .main-container {
+                padding: 1rem;
+                gap: 1rem;
+            }
+            
+            .header {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .control-panel {
+                padding: 1rem;
             }
         }
     </style>
 </head>
 <body>
     <div class="header">
-        <h1>{{ exercise_name }} Training</h1>
+        <h1>🏋️ {{ exercise_name }} Training Session</h1>
         <div class="header-info">
             <div class="user-badge">{{ username }}</div>
-            <button class="btn btn-danger" onclick="goToDashboard()">Exit</button>
+            <button class="btn btn-danger" onclick="goToDashboard()">Exit Session</button>
         </div>
     </div>
     
@@ -282,13 +416,13 @@
             </div>
             <div class="video-controls">
                 <button class="btn btn-primary" id="startBtn" onclick="startExercise()">
-                    Start Camera
+                    Activate Camera
                 </button>
                 <button class="btn btn-warning" id="countdownBtn" onclick="startCountdown()" disabled>
-                    Start Countdown
+                    Begin Countdown
                 </button>
                 <button class="btn btn-danger" id="stopBtn" onclick="stopExercise()" disabled>
-                    Stop Exercise
+                    Stop Training
                 </button>
             </div>
         </div>
@@ -320,13 +454,13 @@
                 <p id="exerciseStatus">Not started</p>
             </div>
             
-            <div class="status-display" style="border-left-color: #52c234;">
-                <h3>Face Recognition</h3>
-                <p id="faceStatus">No face data</p>
+            <div class="status-display" style="border-left-color: #22c55e;">
+                <h3>Biometric Recognition</h3>
+                <p id="faceStatus">Initializing...</p>
             </div>
             
             <div class="exercise-info">
-                <h3>{{ exercise_name }} Tips</h3>
+                <h3>{{ exercise_name }} Form Guidelines</h3>
                 <div id="exerciseTips">
                     {% if exercise_type == 'squat' %}
                         • Keep your back straight<br>
@@ -349,7 +483,7 @@
             </div>
             
             <button class="btn btn-success" id="saveSetBtn" onclick="saveSet()" disabled>
-                Complete Set
+                Complete Training Set
             </button>
             
             <div id="message" class="message" style="display: none;"></div>
@@ -407,7 +541,7 @@
                     elements.countdownBtn.disabled = false;
                     elements.stopBtn.disabled = false;
                     elements.saveSetBtn.disabled = false;
-                    elements.startBtn.textContent = 'Camera Started';
+                    elements.startBtn.textContent = 'Camera Activated';
                     
                     // Start updating exercise data
                     dataInterval = setInterval(updateExerciseData, 500);
@@ -416,7 +550,7 @@
                 } else {
                     showMessage(data.message, 'error');
                     elements.startBtn.disabled = false;
-                    elements.startBtn.textContent = 'Start Camera';
+                    elements.startBtn.textContent = 'Activate Camera';
                 }
             } catch (error) {
                 showMessage('Connection error. Please try again.', 'error');

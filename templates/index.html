@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Integrated Fitness App</title>
+    <title>Login - PoseFIT Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -12,144 +13,254 @@
         }
         
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f0ea 0%, #f0e6d6 50%, #DAA06D 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
+            color: #3c3731;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="1" fill="%23DAA06D" opacity="0.3"/><circle cx="80" cy="80" r="1" fill="%23c29760" opacity="0.2"/><circle cx="60" cy="30" r="0.5" fill="%23b58c56" opacity="0.4"/></svg>');
+            background-size: 100px 100px;
+            z-index: -1;
         }
         
         .login-container {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 3rem;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            background: rgba(255, 251, 245, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 3.5rem;
+            box-shadow: 
+                0 32px 64px rgba(218, 160, 109, 0.12),
+                0 16px 32px rgba(218, 160, 109, 0.08),
+                0 0 0 1px rgba(218, 160, 109, 0.2);
             width: 100%;
-            max-width: 400px;
-            border: 1px solid rgba(255,255,255,0.2);
+            max-width: 440px;
+            border: 1px solid rgba(218, 160, 109, 0.3);
+            position: relative;
         }
         
         .logo {
             text-align: center;
-            margin-bottom: 2rem;
+            margin-bottom: 2.5rem;
+            position: relative;
+        }
+        
+        .logo::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, #DAA06D, #c29760);
+            border-radius: 2px;
         }
         
         .logo h1 {
-            font-size: 2.5rem;
-            margin-bottom: 0.5rem;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-size: 2.8rem;
+            margin-bottom: 0.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #DAA06D, #b58c56);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
         }
         
         .logo p {
-            font-size: 1.1rem;
-            opacity: 0.9;
+            font-size: 1rem;
+            color: #6b6149;
+            font-weight: 500;
+            opacity: 0.8;
+            letter-spacing: 0.02em;
         }
         
         .form-group {
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.75rem;
         }
         
         .form-group label {
             display: block;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.75rem;
             font-weight: 600;
-            font-size: 1rem;
+            font-size: 0.95rem;
+            color: #5a4f42;
+            letter-spacing: 0.01em;
         }
         
         .form-group input {
             width: 100%;
-            padding: 1rem;
-            border: 2px solid rgba(255,255,255,0.3);
-            border-radius: 10px;
-            background: rgba(255,255,255,0.1);
-            color: white;
+            padding: 1.25rem 1.5rem;
+            border: 2px solid rgba(218, 160, 109, 0.25);
+            border-radius: 16px;
+            background: rgba(255, 251, 245, 0.8);
+            color: #3c3731;
             font-size: 1rem;
-            transition: all 0.3s;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
         }
         
         .form-group input::placeholder {
-            color: rgba(255,255,255,0.7);
+            color: rgba(107, 97, 73, 0.6);
+            font-weight: 400;
         }
         
         .form-group input:focus {
             outline: none;
-            border-color: rgba(255,255,255,0.6);
-            background: rgba(255,255,255,0.2);
+            border-color: #DAA06D;
+            background: rgba(255, 251, 245, 1);
+            box-shadow: 0 0 0 4px rgba(218, 160, 109, 0.1);
+            transform: translateY(-1px);
         }
         
         .login-btn {
             width: 100%;
-            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            background: linear-gradient(135deg, #DAA06D 0%, #b58c56 100%);
             color: white;
             border: none;
-            padding: 1.2rem;
-            border-radius: 10px;
+            padding: 1.5rem;
+            border-radius: 16px;
             font-size: 1.1rem;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
-            margin-top: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 1.5rem;
+            letter-spacing: 0.02em;
+            font-family: inherit;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
         }
         
         .login-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(238, 90, 36, 0.4);
+            box-shadow: 
+                0 20px 40px rgba(218, 160, 109, 0.3),
+                0 8px 16px rgba(218, 160, 109, 0.2);
+            background: linear-gradient(135deg, #e5b377 0%, #c29760 100%);
+        }
+        
+        .login-btn:hover::before {
+            left: 100%;
+        }
+        
+        .login-btn:active {
+            transform: translateY(0);
         }
         
         .login-btn:disabled {
             opacity: 0.7;
             cursor: not-allowed;
             transform: none;
+            box-shadow: none;
         }
         
         .register-link {
             text-align: center;
-            margin-top: 2rem;
+            margin-top: 2.5rem;
             padding-top: 2rem;
-            border-top: 1px solid rgba(255,255,255,0.2);
+            border-top: 1px solid rgba(180, 166, 136, 0.2);
+        }
+        
+        .register-link p {
+            color: #6b6149;
+            font-weight: 500;
         }
         
         .register-link a {
-            color: #fff;
+            color: #DAA06D;
             text-decoration: none;
             font-weight: 600;
             transition: all 0.3s;
+            position: relative;
         }
         
-        .register-link a:hover {
-            text-decoration: underline;
-            opacity: 0.8;
+        .register-link a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #DAA06D;
+            transition: width 0.3s;
+        }
+        
+        .register-link a:hover::after {
+            width: 100%;
         }
         
         .error-message {
-            background: rgba(255, 0, 0, 0.2);
-            border: 1px solid rgba(255, 0, 0, 0.5);
-            color: #fff;
-            padding: 1rem;
-            border-radius: 10px;
-            margin-bottom: 1rem;
+            background: rgba(231, 76, 60, 0.1);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            color: #c0392b;
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
             text-align: center;
+            font-weight: 500;
         }
         
         .success-message {
-            background: rgba(0, 255, 0, 0.2);
-            border: 1px solid rgba(0, 255, 0, 0.5);
-            color: #fff;
-            padding: 1rem;
-            border-radius: 10px;
-            margin-bottom: 1rem;
+            background: rgba(46, 125, 50, 0.1);
+            border: 1px solid rgba(46, 125, 50, 0.3);
+            color: #2e7d32;
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
             text-align: center;
+            font-weight: 500;
+        }
+        
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 2.5rem 2rem;
+                margin: 1rem;
+            }
+            
+            .logo h1 {
+                font-size: 2.4rem;
+            }
+            
+            .form-group input {
+                padding: 1rem 1.25rem;
+            }
+            
+            .login-btn {
+                padding: 1.25rem;
+            }
         }
     </style>
 </head>
 <body>
     <div class="login-container">
         <div class="logo">
-            <h1>💪 Fitness App</h1>
-            <p>AI-Powered Exercise Tracking</p>
+            <h1>🏋️ PoseFIT Pro</h1>
+            <p>Professional Fitness & Posture Analysis</p>
         </div>
         
         <div id="message-container"></div>
@@ -157,21 +268,21 @@
         <form id="loginForm">
             <div class="form-group">
                 <label for="user_id">User ID</label>
-                <input type="text" id="user_id" name="user_id" placeholder="Enter your user ID" required>
+                <input type="text" id="user_id" name="user_id" placeholder="Enter your unique identifier" required>
             </div>
             
             <div class="form-group">
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                <input type="password" id="password" name="password" placeholder="Enter your secure password" required>
             </div>
             
             <button type="submit" class="login-btn" id="loginBtn">
-                Login
+                Sign In to Continue
             </button>
         </form>
         
         <div class="register-link">
-            <p>New user? <a href="/register">Create an account</a></p>
+            <p>New to PoseFIT Pro? <a href="/register">Create your account</a></p>
         </div>
     </div>
 
@@ -189,7 +300,7 @@
             
             const formData = new FormData(loginForm);
             loginBtn.disabled = true;
-            loginBtn.textContent = 'Logging in...';
+            loginBtn.textContent = 'Signing in...';
             
             try {
                 const response = await fetch('/login', {
@@ -201,24 +312,24 @@
                 
                 if (data.success) {
                     if (data.needsFaceData) {
-                        showMessage('Login successful! Setting up face recognition...', 'success');
+                        showMessage('Welcome! Setting up advanced face recognition...', 'success');
                         setTimeout(() => {
                             window.location.href = '/face_setup?user_id=' + encodeURIComponent(formData.get('user_id'));
-                        }, 1000);
+                        }, 1500);
                     } else {
-                        showMessage('Login successful! Redirecting...', 'success');
+                        showMessage('Welcome back! Accessing your dashboard...', 'success');
                         setTimeout(() => {
                             window.location.href = '/dashboard';
-                        }, 1000);
+                        }, 1500);
                     }
                 } else {
                     showMessage(data.message, 'error');
                 }
             } catch (error) {
-                showMessage('Login failed. Please try again.', 'error');
+                showMessage('Connection failed. Please check your network and try again.', 'error');
             } finally {
                 loginBtn.disabled = false;
-                loginBtn.textContent = 'Login';
+                loginBtn.textContent = 'Sign In to Continue';
             }
         });
     </script>

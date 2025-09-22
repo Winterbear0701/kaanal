@@ -14,14 +14,36 @@ class BaseWebExercise:
         self.detector = PoseDetector(detectionCon=0.75, trackCon=0.75)
         self.logger = MongoLogger()
         
-        # Initialize face recognizer
-        embeddings_file = 'data/embeddings/face_embeddings.json'
+        # Initialize TOP-LEVEL PROFESSIONAL face recognition system for SIH hackathon
+        embeddings_file = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'data', 'embeddings', 'face_embeddings.json')
+        print(f"🚀 TOP-LEVEL SYSTEM: Looking for embeddings file at: {embeddings_file}")
+        print(f"📁 File exists: {os.path.exists(embeddings_file)}")
         self.face_recognizer = None
         if os.path.exists(embeddings_file):
             try:
-                self.face_recognizer = FaceRecognizer(embeddings_file)
+                print(f"🎯 Initializing TOP-LEVEL PROFESSIONAL Face Recognition System...")
+                from src.face_recognition.professional_face_recognizer import TopLevelFaceRecognizer
+                self.face_recognizer = TopLevelFaceRecognizer(embeddings_file)
+                print(f"✅ TOP-LEVEL PROFESSIONAL Face Recognition System ACTIVATED!")
+                print(f"🎭 System ready for SIH hackathon presentation!")
             except Exception as e:
-                print(f"Warning: Could not initialize face recognizer: {e}")
+                print(f"💥 TOP-LEVEL system failed, trying advanced system: {e}")
+                try:
+                    from src.face_recognition.advanced_face_recognizer import ProfessionalFaceRecognizer
+                    self.face_recognizer = ProfessionalFaceRecognizer(embeddings_file)
+                    print(f"⚠️ Using advanced face recognition system")
+                except Exception as e2:
+                    print(f"❌ Trying basic face recognition: {e2}")
+                    try:
+                        from src.face_recognition.face_recognizer import FaceRecognizer
+                        self.face_recognizer = FaceRecognizer(embeddings_file)
+                        print(f"⚠️ Using basic face recognition system")
+                    except Exception as e3:
+                        print(f"❌ All face recognition systems failed: {e3}")
+                        import traceback
+                        traceback.print_exc()
+        else:
+            print(f"❌ Embeddings file not found at {embeddings_file}")
         
         # Web-specific attributes
         self.is_running = False
@@ -49,11 +71,12 @@ class BaseWebExercise:
             if not self.cap.isOpened():
                 return False
             
-            # Set camera properties for better performance
+            # Set camera properties for high performance and smooth motion
             self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
             self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
-            self.cap.set(cv2.CAP_PROP_FPS, 30)
-            self.cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)  # Reduce buffer to prevent lag
+            self.cap.set(cv2.CAP_PROP_FPS, 60)  # Higher FPS for smoother motion
+            self.cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)  # Minimal buffer to prevent lag
+            self.cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc('M', 'J', 'P', 'G'))  # MJPEG for better performance
             
             self.is_running = True
             return True
@@ -118,26 +141,54 @@ class BaseWebExercise:
             self.exercise_data['current_set_reps'] = 0
     
     def process_frame(self, frame):
-        """Process a single frame - to be overridden by specific exercises"""
-        # First do face recognition if available
+        """Process a single frame with PROFESSIONAL face recognition"""
+        # Apply PROFESSIONAL face recognition if available
         if self.face_recognizer:
-            self.face_results = self.face_recognizer.recognize_faces_in_frame(frame)
-            frame = self.face_recognizer.draw_recognition_results(frame, self.face_results)
-            
-            # Update face recognition status
-            with self.data_lock:
-                if self.face_results:
-                    recognized_faces = [r for r in self.face_results if r['name'] == self.username]
-                    if recognized_faces:
-                        self.exercise_data['face_recognition_status'] = f'✓ {self.username} verified'
-                    else:
-                        unknown_faces = [r for r in self.face_results if r['name'] == 'Unknown']
-                        if unknown_faces:
-                            self.exercise_data['face_recognition_status'] = '⚠ Unknown person detected'
-                        else:
-                            self.exercise_data['face_recognition_status'] = 'Face detected'
+            try:
+                # Use professional recognition method (compatibility through recognize_faces_in_frame)
+                self.face_results = self.face_recognizer.recognize_faces_in_frame(frame)
+                
+                # Use professional drawing if available, otherwise use basic drawing
+                if hasattr(self.face_recognizer, 'draw_professional_results'):
+                    frame = self.face_recognizer.draw_professional_results(frame, self.face_results)
                 else:
-                    self.exercise_data['face_recognition_status'] = 'No face detected'
+                    # Basic drawing fallback for non-professional systems
+                    for result in self.face_results:
+                        bbox = result.get('bbox', [0, 0, 100, 100])
+                        name = result.get('name', 'Unknown')
+                        confidence = result.get('confidence', 0)
+                        
+                        x, y, w, h = bbox
+                        color = (0, 255, 0) if name != 'Unknown' else (0, 0, 255)
+                        cv2.rectangle(frame, (x, y), (x + w, y + h), color, 2)
+                        cv2.putText(frame, f"{name} ({confidence:.2f})", (x, y - 10), 
+                                  cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
+                
+            except Exception as e:
+                # If face recognition fails, just use the original frame
+                print(f"Face recognition error: {e}")
+                pass
+                
+                # Update face recognition status with enhanced information
+                with self.data_lock:
+                    if self.face_results:
+                        recognized_faces = [r for r in self.face_results if r['name'] == self.username]
+                        if recognized_faces:
+                            best_match = max(recognized_faces, key=lambda x: x.get('confidence', 0))
+                            confidence = best_match.get('confidence', 0)
+                            quality = best_match.get('quality', 0)
+                            self.exercise_data['face_recognition_status'] = f'✅ {self.username} verified ({confidence:.1f}% conf, {quality:.2f} qual)'
+                        else:
+                            unknown_faces = [r for r in self.face_results if r['name'] == 'Unknown']
+                            if unknown_faces:
+                                self.exercise_data['face_recognition_status'] = '⚠ Unknown person detected'
+                            else:
+                                self.exercise_data['face_recognition_status'] = 'Face detected'
+                    else:
+                        self.exercise_data['face_recognition_status'] = 'No face detected'
+            except Exception as e:
+                print(f"❌ Face recognition error: {e}")
+                self.exercise_data['face_recognition_status'] = 'Face recognition error'
         
         # Then do pose detection (to be implemented by specific exercises)
         raise NotImplementedError("This method must be implemented by specific exercise classes")
@@ -159,7 +210,7 @@ class BaseWebExercise:
                 with self.frame_lock:
                     self.current_frame = processed_frame
                     
-                time.sleep(0.033)  # ~30 FPS
+                time.sleep(0.016)  # ~60 FPS for smoother motion
                 
             except Exception as e:
                 print(f"Error in exercise loop: {e}")

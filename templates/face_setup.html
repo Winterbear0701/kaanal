@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Face Recognition Setup - Integrated Fitness App</title>
+    <title>Face Recognition Setup - PoseFIT Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -12,42 +13,85 @@
         }
         
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f0ea 0%, #f0e6d6 50%, #DAA06D 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             min-height: 100vh;
-            color: white;
+            color: #3c3731;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="40" cy="40" r="2" fill="%23DAA06D" opacity="0.3"/><circle cx="160" cy="160" r="1.5" fill="%23c29760" opacity="0.2"/><circle cx="120" cy="60" r="1" fill="%23b58c56" opacity="0.4"/><circle cx="60" cy="140" r="1.5" fill="%23a8824f" opacity="0.3"/></svg>');
+            background-size: 200px 200px;
+            z-index: -1;
         }
         
         .container {
-            max-width: 1200px;
+            max-width: 1400px;
             margin: 0 auto;
-            padding: 2rem;
+            padding: 2.5rem;
         }
         
         .header {
             text-align: center;
-            margin-bottom: 2rem;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, #DAA06D, #c29760);
+            border-radius: 2px;
         }
         
         .header h1 {
-            font-size: 2.5rem;
+            font-size: 3rem;
             margin-bottom: 1rem;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-weight: 700;
+            background: linear-gradient(135deg, #DAA06D, #b58c56);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            color: #6b6149;
+            font-weight: 500;
+            opacity: 0.8;
         }
         
         .setup-content {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 2rem;
+            gap: 3rem;
             align-items: start;
         }
         
         .video-section {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 2rem;
-            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255, 251, 245, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 
+                0 32px 64px rgba(218, 160, 109, 0.08),
+                0 16px 32px rgba(218, 160, 109, 0.04),
+                0 0 0 1px rgba(218, 160, 109, 0.15);
+            border: 1px solid rgba(218, 160, 109, 0.2);
         }
         
         .video-container {
@@ -55,140 +99,204 @@
             width: 100%;
             max-width: 500px;
             margin: 0 auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 16px 32px rgba(218, 160, 109, 0.15);
         }
         
         #videoFeed {
             width: 100%;
-            border-radius: 15px;
-            background: #000;
+            border-radius: 20px;
+            background: #1a1a1a;
         }
         
         .video-overlay {
             position: absolute;
-            top: 10px;
-            left: 10px;
-            right: 10px;
-            background: rgba(0,0,0,0.7);
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            background: rgba(60, 55, 49, 0.9);
+            backdrop-filter: blur(10px);
             color: white;
-            padding: 1rem;
-            border-radius: 10px;
+            padding: 1.25rem;
+            border-radius: 12px;
             text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
         
         .instructions-section {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 2rem;
-            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255, 251, 245, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 
+                0 32px 64px rgba(218, 160, 109, 0.08),
+                0 16px 32px rgba(218, 160, 109, 0.04),
+                0 0 0 1px rgba(218, 160, 109, 0.15);
+            border: 1px solid rgba(218, 160, 109, 0.2);
         }
         
         .instructions h2 {
-            font-size: 1.8rem;
-            margin-bottom: 1.5rem;
-            color: #fff;
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #3c3731;
+            font-weight: 600;
         }
         
         .instruction-step {
             display: flex;
             align-items: center;
-            margin-bottom: 1.5rem;
-            padding: 1rem;
-            background: rgba(255,255,255,0.1);
-            border-radius: 10px;
+            margin-bottom: 1.75rem;
+            padding: 1.5rem;
+            background: rgba(218, 160, 109, 0.1);
+            border-radius: 16px;
+            border: 1px solid rgba(218, 160, 109, 0.15);
+            transition: all 0.3s;
+        }
+        
+        .instruction-step:hover {
+            background: rgba(218, 160, 109, 0.15);
+            transform: translateY(-2px);
         }
         
         .step-number {
-            width: 40px;
-            height: 40px;
+            width: 45px;
+            height: 45px;
             border-radius: 50%;
-            background: #ff6b6b;
+            background: linear-gradient(135deg, #DAA06D, #b58c56);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: bold;
-            margin-right: 1rem;
+            font-weight: 700;
+            margin-right: 1.25rem;
             flex-shrink: 0;
+            color: white;
+            font-size: 1.1rem;
         }
         
         .step-text {
             flex: 1;
+            color: #3c3731;
+        }
+        
+        .step-text strong {
+            color: #6b6149;
+            font-weight: 600;
         }
         
         .progress-section {
-            margin-top: 2rem;
+            margin-top: 2.5rem;
             text-align: center;
         }
         
         .progress-bar {
             width: 100%;
-            height: 20px;
-            background: rgba(255,255,255,0.2);
-            border-radius: 10px;
+            height: 24px;
+            background: rgba(218, 160, 109, 0.15);
+            border-radius: 12px;
             overflow: hidden;
-            margin: 1rem 0;
+            margin: 1.5rem 0;
+            border: 1px solid rgba(218, 160, 109, 0.2);
         }
         
         .progress-fill {
             height: 100%;
-            background: linear-gradient(135deg, #4ade80, #22c55e);
+            background: linear-gradient(135deg, #DAA06D, #b58c56);
             width: 0%;
-            transition: width 0.3s ease;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
         
         .progress-text {
-            font-size: 1.2rem;
-            margin: 1rem 0;
+            font-size: 1.3rem;
+            margin: 1.5rem 0;
+            color: #3c3731;
+            font-weight: 600;
         }
         
         .controls {
             display: flex;
-            gap: 1rem;
+            gap: 1.5rem;
             justify-content: center;
-            margin-top: 2rem;
+            margin-top: 2.5rem;
+            flex-wrap: wrap;
         }
         
         .btn {
-            padding: 1rem 2rem;
+            padding: 1.25rem 2.5rem;
             border: none;
-            border-radius: 10px;
-            font-size: 1rem;
+            border-radius: 16px;
+            font-size: 1.05rem;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+            letter-spacing: 0.02em;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
         }
         
         .btn-primary {
-            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            background: linear-gradient(135deg, #DAA06D 0%, #b58c56 100%);
             color: white;
         }
         
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+        
         .btn-secondary {
-            background: rgba(255,255,255,0.2);
-            color: white;
-            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(218, 160, 109, 0.15);
+            color: #6b6149;
+            border: 2px solid rgba(218, 160, 109, 0.3);
         }
         
         .btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            box-shadow: 
+                0 20px 40px rgba(218, 160, 109, 0.2),
+                0 8px 16px rgba(218, 160, 109, 0.1);
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #e5b377 0%, #c29760 100%);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(218, 160, 109, 0.2);
+            border-color: #DAA06D;
         }
         
         .btn:disabled {
             opacity: 0.5;
             cursor: not-allowed;
             transform: none;
+            box-shadow: none;
+        }
+        
+        .btn:disabled::before {
+            display: none;
         }
         
         .status-indicator {
             display: inline-block;
-            width: 12px;
-            height: 12px;
+            width: 14px;
+            height: 14px;
             border-radius: 50%;
-            margin-right: 0.5rem;
+            margin-right: 0.75rem;
         }
         
-        .status-ready { background: #4ade80; }
+        .status-ready { background: #DAA06D; }
         .status-collecting { background: #f59e0b; animation: pulse 2s infinite; }
         .status-completed { background: #22c55e; }
         .status-error { background: #ef4444; }
@@ -199,29 +307,68 @@
         }
         
         .success-message {
-            background: rgba(34, 197, 94, 0.2);
-            border: 1px solid rgba(34, 197, 94, 0.5);
-            color: #fff;
-            padding: 1rem;
-            border-radius: 10px;
-            margin: 1rem 0;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #16a34a;
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin: 1.5rem 0;
             text-align: center;
+            font-weight: 500;
         }
         
         .error-message {
-            background: rgba(239, 68, 68, 0.2);
-            border: 1px solid rgba(239, 68, 68, 0.5);
-            color: #fff;
-            padding: 1rem;
-            border-radius: 10px;
-            margin: 1rem 0;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #dc2626;
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin: 1.5rem 0;
             text-align: center;
+            font-weight: 500;
         }
         
         @media (max-width: 768px) {
             .setup-content {
                 grid-template-columns: 1fr;
-                gap: 1rem;
+                gap: 2rem;
+            }
+            
+            .container {
+                padding: 1.5rem;
+            }
+            
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .video-section,
+            .instructions-section {
+                padding: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 200px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .video-section,
+            .instructions-section {
+                padding: 1.5rem;
+            }
+            
+            .instruction-step {
+                padding: 1rem;
             }
         }
     </style>
@@ -229,8 +376,8 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>👤 Face Recognition Setup</h1>
-            <p>Let's set up your face recognition for secure access during exercises</p>
+            <h1>🎯 Advanced Face Recognition Setup</h1>
+            <p>Let's configure your secure biometric access for premium workout sessions</p>
         </div>
         
         <div class="setup-content">
@@ -253,8 +400,8 @@
                 </div>
                 
                 <div class="controls">
-                    <button class="btn btn-primary" id="startBtn">Start Collection</button>
-                    <button class="btn btn-secondary" id="stopBtn" disabled>Stop</button>
+                    <button class="btn btn-primary" id="startBtn">Begin Face Capture</button>
+                    <button class="btn btn-secondary" id="stopBtn" disabled>Stop Collection</button>
                 </div>
                 
                 <div id="messageContainer"></div>
@@ -262,52 +409,52 @@
             
             <div class="instructions-section">
                 <div class="instructions">
-                    <h2>📋 Instructions</h2>
+                    <h2>📋 Setup Instructions</h2>
                     
                     <div class="instruction-step">
                         <div class="step-number">1</div>
                         <div class="step-text">
-                            <strong>Position yourself</strong><br>
-                            Sit or stand directly in front of the camera, ensuring good lighting on your face.
+                            <strong>Optimal Positioning</strong><br>
+                            Position yourself directly in front of the camera with your face clearly visible. Ensure adequate lighting for best results.
                         </div>
                     </div>
                     
                     <div class="instruction-step">
                         <div class="step-number">2</div>
                         <div class="step-text">
-                            <strong>Look at the camera</strong><br>
-                            Keep your face clearly visible and look directly at the camera.
+                            <strong>Direct Eye Contact</strong><br>
+                            Look directly at the camera lens. Keep your entire face within the frame for accurate capture.
                         </div>
                     </div>
                     
                     <div class="instruction-step">
                         <div class="step-number">3</div>
                         <div class="step-text">
-                            <strong>Stay still during collection</strong><br>
-                            We'll automatically capture 25 images over about 25 seconds.
+                            <strong>Stay Steady</strong><br>
+                            Remain relatively still during the 25-second capture process. The system will automatically take 25 high-quality images.
                         </div>
                     </div>
                     
                     <div class="instruction-step">
                         <div class="step-number">4</div>
                         <div class="step-text">
-                            <strong>Slight movements are okay</strong><br>
-                            Small head movements help create better recognition data.
+                            <strong>Natural Movements</strong><br>
+                            Slight head movements and natural expressions help create more robust recognition data.
                         </div>
                     </div>
                     
                     <div class="instruction-step">
                         <div class="step-number">5</div>
                         <div class="step-text">
-                            <strong>Wait for completion</strong><br>
-                            After collection, we'll process your data for face recognition.
+                            <strong>Processing Complete</strong><br>
+                            After collection, our advanced AI will process your biometric data for secure face recognition.
                         </div>
                     </div>
                 </div>
                 
-                <div class="controls" style="margin-top: 2rem;">
+                <div class="controls" style="margin-top: 2.5rem;">
                     <button class="btn btn-primary" id="finishBtn" disabled>
-                        Complete Setup & Continue
+                        Complete Setup & Access Dashboard
                     </button>
                 </div>
             </div>
@@ -379,7 +526,7 @@
                 if (data.success) {
                     startBtn.disabled = true;
                     stopBtn.disabled = false;
-                    showMessage('Face data collection started!', 'success');
+                    showMessage('Biometric data collection initiated successfully!', 'success');
                     
                     // Start polling status
                     statusInterval = setInterval(pollStatus, 1000);
@@ -403,7 +550,7 @@
                     startBtn.disabled = false;
                     stopBtn.disabled = true;
                     clearInterval(statusInterval);
-                    showMessage('Collection stopped.', 'success');
+                    showMessage('Collection paused successfully.', 'success');
                 } else {
                     showMessage(data.message, 'error');
                 }
@@ -424,14 +571,14 @@
                 const data = await response.json();
                 
                 if (data.success) {
-                    showMessage('Face recognition setup complete! Redirecting...', 'success');
+                    showMessage('Biometric setup completed successfully! Accessing your dashboard...', 'success');
                     setTimeout(() => {
                         window.location.href = '/dashboard';
                     }, 2000);
                 } else {
                     showMessage(data.message, 'error');
                     finishBtn.disabled = false;
-                    finishBtn.textContent = 'Complete Setup & Continue';
+                    finishBtn.textContent = 'Complete Setup & Access Dashboard';
                 }
             } catch (error) {
                 showMessage('Failed to complete setup. Please try again.', 'error');
